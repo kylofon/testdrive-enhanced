@@ -11,29 +11,29 @@
 #include <vector>
 
 const AmigaFeature AMIGA_FEATURES[] = {
-    {"intro", "AmigaIntro", "Amiga &intro", "The Amiga title sequence instead of the DOS one."},
-    {"menu", "AmigaMenu", "Amiga &menu", "The Amiga car selection, showroom and play-again menu."},
-    {"dashboards", "AmigaDashboards", "Amiga &dashboards",
+    {"intro", "AmigaIntro", "Amiga &intro", "The Amiga title sequence instead of the DOS one.", false},
+    {"menu", "AmigaMenu", "Amiga &menu", "The Amiga car selection, showroom and play-again menu.", false},
+    {"dashboards", "AmigaDashboards", "Amiga das&hboards",
      "The Amiga cockpits: each car's dashboard, gauges, steering wheel and gear knob, with the roof, the window "
-     "post, the hood and the mirror; the road fills the screen above them."},
-    {"music", "AmigaMusic", "Amiga m&usic", "The Amiga songs, on an emulated Paula, instead of the PC speaker's."},
+     "post, the hood and the mirror; the road fills the screen above them.", true},
+    {"music", "AmigaMusic", "Amiga m&usic", "The Amiga songs, on an emulated Paula, instead of the PC speaker's.", false},
     {"projection", "AmigaProjection", "Amiga &projection",
-     "The road's shape as the Amiga draws it: gentler bends and crests, turning up to 90 degrees."},
-    {"sky", "AmigaSky", "Amiga s&ky", "The Amiga's blue sky with drifting clouds instead of the mountains."},
-    {"cliffs", "AmigaCliffs", "Amiga &cliffs", "The Amiga's brown rock face."},
+     "The road's shape as the Amiga draws it: gentler bends and crests, turning up to 90 degrees.", true},
+    {"sky", "AmigaSky", "Amiga s&ky", "The Amiga's blue sky with drifting clouds instead of the mountains.", true},
+    {"cliffs", "AmigaCliffs", "Amiga &cliffs", "The Amiga's brown rock face.", true},
     {"traffic", "AmigaTraffic", "Amiga &traffic speed",
      "The traffic drives as on the Amiga: at the speed limit, the RX-7 a quarter faster, its own speeds before "
-     "the first sign, and slower in the outer lane of a wide road."},
+     "the first sign, and slower in the outer lane of a wide road.", false},
     {"cops", "AmigaCops", "Amiga c&ops",
      "The Amiga police: a radar trap goes off at more than 15 mph over the limit, and the patrol car comes from "
      "further back at a steady 108 mph or more, tails you, passes you and stops you, but never near the end of a "
-     "stage."},
+     "stage.", false},
     {"wide-roads", "AmigaWideRoads", "Amiga &wide roads",
      "The passing lanes of the first two stages, which the DOS version leaves out: the road widens to two "
-     "lanes each way with lane marks."},
+     "lanes each way with lane marks.", false},
     {"signs", "AmigaSigns", "Amiga road &signs",
      "The Amiga's road signs and poles, with its speed limits of 30, 55 and 65 mph and the passing-lane and "
-     "merge signs."},
+     "merge signs.", false},
 };
 const int AMIGA_FEATURE_COUNT = static_cast<int>(sizeof AMIGA_FEATURES / sizeof AMIGA_FEATURES[0]);
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.2.0
+
+- Launcher: the window shows only the game files and Play; Version, Options, Graphics, Amiga features and Key bindings are pages of the Game settings menu, each with Apply and Cancel.
+- Launcher: the Amiga dashboards, projection, sky and cliffs are on the Graphics page.
+
 ## v1.1.0
 
 - Launcher (`Test Drive Enhanced.exe`): the version (PC or Amiga), the game folders and the options, with menus

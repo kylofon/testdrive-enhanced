@@ -1,5 +1,5 @@
 #pragma once
-/* Key bindings (the launcher's Game settings > Key Bindings, handed over with --keys), applied by host.c.
+/* Key bindings (the launcher's Game settings > Key bindings, handed over with --keys), applied by host.c.
  * PORT: the original has no key bindings. Kept in step with test-drive-sdl3's tdport/src/keybind.c.
  *
  * A key is a PC keyboard's place: its XT set-1 make code, KB_GREY for the keys sent after an E0 prefix

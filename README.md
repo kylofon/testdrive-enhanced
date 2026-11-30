@@ -74,7 +74,7 @@ Or `make run GAME_DIR=Game SCALE=3`.
 | `--sprite-detail max\|auto` | Sprite sizes: `max` (default) the most detailed sprite everywhere, `auto` chosen by distance |
 | `--bios-keys` | Original keyboard behaviour for driving: keys act only through key repeat (see below) |
 | `--fullscreen` | Start in full screen |
-| `--keys NAME=CODE,...` | Key bindings while driving (the launcher's Game settings > Key Bindings; names in `src/keybind.c`) |
+| `--keys NAME=CODE,...` | Key bindings while driving (the launcher's Game settings > Key bindings; names in `src/keybind.c`) |
 | `--amiga LIST` | Amiga features: `all`, or any of `intro,menu,dashboards,music,projection,sky,cliffs,traffic,cops,wide-roads,signs` |
 | `--amiga-disk PATH` | The Amiga disk: the `.adf`, a folder holding it, or a folder with its files (default `Game Amiga`) |
 | `--check` | Verify `TDEGA.EXE` loads and exit, without opening a window |
@@ -83,9 +83,10 @@ Alt+Enter toggles fullscreen. The window keeps the 4:3 aspect of a 200-line EGA 
 
 ## Launcher
 
-`Test Drive Enhanced.exe` starts the game with the options chosen in its window: the version (**PC**, or **Amiga**
-with the Amiga features to mix in), the game folders, the window, and under **Game settings** the **Graphics**
-(resolution, sprite detail, frame rate) and the **Key Bindings**. See [`launcher/README.md`](launcher/README.md).
+`Test Drive Enhanced.exe` starts the game from its window, which shows the game files; under **Game settings** are
+the **Version** (**PC**, or **Amiga** with the Amiga features to mix in), the **Options** (keyboard handling), the
+**Graphics** (window, resolution, sprite detail, frame rate and the Amiga picture features), the **Amiga
+features** and the **Key bindings**. See [`launcher/README.md`](launcher/README.md).
 
 ## Controls
 
@@ -94,7 +95,7 @@ with the Amiga features to mix in), the game folders, the window, and under **Ga
 * Ctrl-J / Ctrl-K: joystick / keyboard control. A connected gamepad acts as the joystick (left stick or
   D-pad, A = fire).
 * Ctrl-Q / Ctrl-S: sound off / on.
-* The launcher's Game settings > Key Bindings moves the driving and game keys to others.
+* The launcher's Game settings > Key bindings moves the driving and game keys to others.
 
 ## Changes from original
 

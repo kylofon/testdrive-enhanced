@@ -9,7 +9,7 @@
  *                auto: the sprite scale chosen by distance
  *   --bios-keys driving keys act only through key repeat, exactly like the original (default: held keys)
  *   --keys      key bindings while driving, "name=code,..." for the actions not on their default keys (the
- *               launcher's Game settings > Key Bindings; keybind.c)
+ *               launcher's Game settings > Key bindings; keybind.c)
  *   --amiga     Amiga features, "all" or a list (amiga_opts.h)
  *   --amiga-disk the Amiga disk image (.adf), a folder holding it, or a folder with its files (default
  *               "Game Amiga"); needed by --amiga

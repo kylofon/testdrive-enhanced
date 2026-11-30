@@ -25,6 +25,7 @@ struct AmigaFeature {
     const char* setting;   // in settings.ini
     const char* label;
     const char* tip;
+    bool look;             // only changes how the game looks: on the launcher's Graphics page
 };
 extern const AmigaFeature AMIGA_FEATURES[];
 extern const int AMIGA_FEATURE_COUNT;

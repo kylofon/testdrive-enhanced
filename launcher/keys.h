@@ -1,4 +1,4 @@
-// keys.h -- the game's keys that can be changed (Game settings > Key Bindings), kept in settings.ini and
+// keys.h -- the game's keys that can be changed (Game settings > Key bindings), kept in settings.ini and
 // handed to the port with --keys.
 //
 // A key is a PC keyboard's place: its XT make code, GREY for the keys sent with an E0 prefix (arrows, Home,
