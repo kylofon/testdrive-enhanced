@@ -379,46 +379,62 @@ static double width_of(u8 code) { return (0x140 + 0x40 * (code & 15)) / (double)
 /* The right half-width factor in force at unit p: the last width code at or before it (the simulation's). */
 static double width_at(u16 p) { return amiga_road_width(p); }
 
-/* AMIGA projection (drive_scene.md §4.3, the road walker 0x1E314): each row is 1/0.910 times as deep as the
- * one before (row_scale_step, 0xE8F5), the heading turns by curve/8 degrees per row up to +-90 degrees, the road
- * centre moves by sin(heading) * 80 * scale px per row, and the slope gathers pitch * (0.28 - scale / 4) per
- * row, clamped by the row's slope_clamp (D:0B38), lifting the road by slope * scale / 4 px. In this renderer's
- * terms a scale s is the depth 24.3 / s (the Amiga's road at s = 1 is 448 px half-wide and 89 px below its
- * horizon, this one's 10125 / Z and 2160 / Z), so a row moves 12.96 sin(heading) X units sideways and
- * 0.03375 * slope Y units up. */
-#define AMIGA_Z0      24.3
+/* AMIGA projection (drive_scene.md §4.3, the road walker 0x1E314). On the Amiga each row is 1/0.910 times as deep
+ * as the one before (row_scale_step, 0xE8F5), and the slope gathers pitch * (0.28 - scale / 4) per row, clamped by
+ * the row's slope_clamp (D:0B38), lifting the road by slope * scale / 4 px. In this renderer's terms a scale s is
+ * the depth 24.3 / s (the Amiga's road at s = 1 is 448 px half-wide and 89 px below its horizon, this one's
+ * 10125 / Z and 2160 / Z), so a row lifts the road by 0.03375 * slope Y units.
+ *
+ * Taken as it is, that can't be driven here: the Amiga's own simulation goes with its picture, but the car is the
+ * DOS simulation's. The first 7 rows lie under the dashboard, so the road seen was that far ahead of the car, and
+ * the rows near it are so close together (4 units of depth, the DOS road's are 15) that several bends at once
+ * wind through the foreground. So the DOS road's depths are kept up to the one where its rows are as far apart as
+ * the Amiga's (join below, 8.3 units ahead: 15 units of depth are 1/0.910 there, the two meet without a kink),
+ * and the Amiga's are used beyond. Sideways the road runs as in walk_road, 2 sin(heading) X units per unit of
+ * depth: up to there the two roads are the same, and so is the steering. */
+#define AMIGA_ZSCALE  24.3                    /* the depth of scale 1 */
 #define AMIGA_ZSTEP   (65536.0 / 0xE8F5)
 #define AMIGA_ZMAX    3200.0                  /* past the full haze: the rows after it are not walked */
 static const u8 AMIGA_SLOPE_CLAMP[16] = { 0, 0, 1, 1, 2, 2, 3, 5, 8, 10, 15, 20, 25, 30, 35, 40 };
 
-static double amiga_depth(double t) { return AMIGA_Z0 * pow(AMIGA_ZSTEP, t); }
+static double amiga_depth(double t)
+{
+    const double join = 15.0 / log(AMIGA_ZSTEP);
+    double tj = (join - depth_of(0)) / 15.0;
+    return t < tj ? depth_of(t) : join * pow(AMIGA_ZSTEP, t - tj);
+}
 
 static void walk_road_amiga(void)
 {
+    const double lstep = log(AMIGA_ZSTEP);
     bool ended = false, e0 = false;
     u8 phase = (u8)(DSB(DS_road_anim_counter) + pos_carry);
     u8 b1 = road_rec(base_pos, &e0);
     double wr = amiga.wide_roads ? width_at(base_pos) : 1.0;
     /* the first row's own curve and pitch fade out as the car moves through its unit, as in walk_road */
-    double head = sm_head / 256.0 - frac * (s8)REC(b1, 1) / 8.0;
-    double slope = 0;
-    rows[0] = (Row){ .Z = amiga_depth(-frac), .X = sm_carx, .Y = -12.0, .wr = wr };
+    double head = sm_head - frac * (s8)REC(b1, 1) * 64.0;
+    double h1 = head + (s8)REC(b1, 1) * 64.0;
+    if (h1 < -0x4B00) h1 = -0x4B00;
+    if (h1 > 0x4B00) h1 = 0x4B00;
+    double slope = -frac * (s8)REC(b1, 2) * (0.28125 - AMIGA_ZSCALE / amiga_depth(1 - frac) / 4.0);
+    rows[0] = (Row){ .Z = amiga_depth(-frac), .X = sm_carx - frac * 2.0 * sin15(h1), .Y = -12.0, .wr = wr };
     project(&rows[0]);
     nrows = NROWS;
     for (int i = 1; i <= NROWS; i++) {
         u8 b = road_rec((u16)(base_pos + i - 1), &ended);
         Row *r = &rows[i], *p = &rows[i - 1];
-        double t = i - frac, sc = 1.0 / pow(AMIGA_ZSTEP, t < 0 ? 0 : t);
-        head += (s8)REC(b, 1) / 8.0;
-        if (head < -90.0) head = -90.0;
-        if (head > 90.0) head = 90.0;
-        slope += (s8)REC(b, 2) * (0.28125 - sc / 4.0);
-        double clamp = i < 16 ? AMIGA_SLOPE_CLAMP[i] : 40.0;
+        r->Z = amiga_depth(i - frac);
+        double dz = r->Z - p->Z;
+        head += (s8)REC(b, 1) * 64.0;
+        if (head < -0x4B00) head = -0x4B00;
+        if (head > 0x4B00) head = 0x4B00;
+        slope += (s8)REC(b, 2) * (0.28125 - AMIGA_ZSCALE / r->Z / 4.0);
+        int n = (int)(log(r->Z / AMIGA_ZSCALE) / lstep);   /* the Amiga's row of that depth */
+        double clamp = n < 0 ? 0.0 : n < 16 ? AMIGA_SLOPE_CLAMP[n] : 40.0;
         if (slope < -clamp) slope = -clamp;
         if (slope > clamp) slope = clamp;
-        r->X = p->X + 12.96 * sin(head * M_PI / 180.0);
-        r->Y = p->Y + 0.03375 * slope;
-        r->Z = amiga_depth(t);
+        r->X = p->X + 2.0 * sin15(head) * dz / 15.0;
+        r->Y = p->Y + 0.03375 * slope * dz / (lstep * r->Z);   /* per row of the Amiga's */
         r->obj = REC(b, 3);
         r->cnt = (u8)(phase + i - 1);
         if (amiga.wide_roads && REC(b, 0) != 0xFF) wr = width_of(REC(b, 0));
@@ -1667,7 +1683,7 @@ static void update_cover(void)
     if (DSB(DS_g_stageEvent) == 2 && (DSW(DS_g_stage) != 4 || DSB(DS_ending_shown) != 1)) {
         const char *s = (const char *)mp(DGROUP, DSW(DS_g_stage) != 4 ? 0x1FF7 : 0x2019);
         int len = (int)strlen(s);
-        cover_rect(0xA0 - 4 * len, 0x50, 8 * len, DSW(DS_text_glyph_h));
+        cover_rect((0xA0 - 4 * len) & ~7, 0x50, 8 * len, DSW(DS_text_glyph_h));   /* text is drawn on whole bytes */
     }
     for (int k = 0; k < 4; k++) memcpy(vram_snap[k], gfx_ega_plane(k), sizeof vram_snap[k]);
 }

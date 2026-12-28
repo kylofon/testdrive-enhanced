@@ -24,7 +24,7 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-#define DASH_TOP 117                        /* 0x75: the palette split, the dash below */
+#define DASH_TOP AMIGA_DASH_TOP             /* 0x75: the palette split, the dash below */
 #define CAR(o)   ((u16)(0x268F + (o)))       /* the DOS car record */
 
 static bool active;
@@ -41,6 +41,12 @@ static u16 rw(u32 o) { return o + 1 < rec_len ? (u16)(rec[o] << 8 | rec[o + 1]) 
 static u8 rb(u32 o) { return o < rec_len ? rec[o] : 0; }
 
 bool amiga_dash_active(void) { return active; }
+const u16 *amiga_dash_palette(void) { return active ? pic->palette : NULL; }
+const AmigaImage *amiga_dash_part(int i)
+{
+    const AmigaImage *const parts[AMIGA_DASH_PARTS] = { hood, roof, post, mirr };
+    return active && i >= 0 && i < AMIGA_DASH_PARTS ? parts[i] : NULL;
+}
 
 /* The Amiga car file ("cars/P911t") of the DOS car being driven: CARS.TXT names "p911t", "counta". */
 static const char *car_file(void)
@@ -244,6 +250,7 @@ const u32 *amiga_dash_layer(void)
     for (int y = DASH_TOP; y < 200; y++)
         for (int x = 0; x < 320; x++) layer[y * 320 + x] = 0xFF000000u | amiga_rgb(dp[ix[y * 320 + x] & 31]);
 
+    for (int x = 0; x < 320; x++) layer[DASH_TOP * 320 + x] = layer[(DASH_TOP + 1) * 320 + x];
     /* needles (update_gauges 0x20AF4, draw_needle 0x1F2EA): pivot +170 / +16E, tips +328 / +17A */
     if (!digital) {
         u16 r = rpm > DSW(CAR(0x002)) ? DSW(CAR(0x002)) : rpm;

@@ -9,6 +9,7 @@
 #include "../keybind.h"
 #include "sim_amiga.h"
 #include "../enhanced/enhanced.h"
+#include "../enhanced/enh_amiga_ending.h"
 #include "../platform/gfx.h"
 #include "../platform/input.h"
 #include "../platform/res.h"
@@ -241,6 +242,13 @@ int run_stage(void)
     kb_set_active(true);                                  /* PORT: key bindings while driving */
     sim_amiga_stage_begin();                              /* AMIGA */
     enh_stage_begin();                                    /* ENH: enhanced renderer */
+    /* ENH developer aid: TD_ENH_ENDING=1 goes from the start of the first drive straight to the ending. */
+    static bool ending_done;
+    bool end_now = !ending_done && DSW(DS_demo_mode) == 0 && getenv("TD_ENH_ENDING") != NULL;
+    if (end_now) {
+        ending_done = true;
+        DSW(DS_g_stage) = 4;
+    }
     for (;;) {
         host_frame_begin();                               /* PORT: ticks (and the sim ISR) advance here; paced
                                                              to the emulated original frame rate */
@@ -260,6 +268,7 @@ int run_stage(void)
         enh_gear_box();
         rand8();
         if (DSW(DS_demo_mode) != 0 && DSS(DS_g_stageTime) > 0x2D0) { r = -1; break; }   /* signed jg */
+        if (end_now) DSB(DS_g_stageEvent) = 2;
         s8 ev = DSC(DS_g_stageEvent);
         if (ev == 0) continue;
         if (ev == 1) { r = -1; break; }                   /* Esc / any key in demo */
@@ -268,12 +277,14 @@ int run_stage(void)
             snd_stop_all();
             DSW(DS_g_avgSpeed) = (u16)(DSW(DS_road_pos) - DSW(DS_STAGE_START + DSW(DS_g_stage) * 2) - 0x2D);
             if (DSW(DS_g_stage) == 4) {
-                enh_stage_end();
                 flow_ending_song(true);                   /* AMIGA: EndSuccess with the Amiga music */
-                dealership_ending();
+                if (!amiga_ending()) {                    /* AMIGA: the Amiga's dealership, cockpit and note */
+                    enh_stage_end();
+                    dealership_ending();
+                }
                 flow_ending_song(false);
             }
-            r = 1;
+            r = end_now ? -1 : 1;                         /* the developer aid leaves no score */
             break;
         }
         /* ev >= 3: crash */

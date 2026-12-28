@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Amiga ending: with the Amiga menu or dashboards on, the dealership and the note after the last stage are the
+  Amiga's, seen from the Amiga cockpit of the car driven, instead of the EGA pictures. Without the files on the
+  Amiga disk the DOS ending is shown as before.
+- Amiga projection: the road near the car is the normal one, the Amiga's depths begin 8 units ahead. The road at
+  the bottom of the window was 7 units ahead of the car and several bends at once wound through the foreground, so
+  the picture didn't match the steering.
+- Amiga dashboards: the top row of the dash no longer shows as a stray line.
+- No strip of the EGA picture beside "Pulling into the gas station..." any more.
+- Developer aid: `TD_ENH_ENDING=1` goes from the first drive straight to the ending (no score is kept).
+
 ## v1.2.0
 
 - Launcher: the window shows only the game files and Play; Version, Options, Graphics, Amiga features and Key bindings are pages of the Game settings menu, each with Apply and Cancel.
